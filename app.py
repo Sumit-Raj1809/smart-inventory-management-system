@@ -1,12 +1,42 @@
-from flask import Flask, render_template, request, redirect, url_for, flash
+from flask import Flask, render_template, request, redirect, url_for, flash, session
 import sqlite3
 
 app = Flask(__name__)
 app.secret_key = "sumit_secret"
 
+@app.route("/login", methods=["GET", "POST"])
+
+def login():
+
+    if request.method == "POST":
+
+        username = request.form["username"]
+
+        password = request.form["password"]
+
+        if username == "admin" and password == "admin123":
+
+            session["user"] = username
+
+            flash("Login Successful!")
+
+            return redirect("/")
+
+        else:
+
+            flash("Invalid Credentials")
+
+            return redirect("/login")
+
+    return render_template("login.html")
+
 @app.route("/", methods =["GET","POST"])
 def home():
     print("Route Running")
+
+    if "user" not in session:
+
+        return redirect("/login")
 
     conn = sqlite3.connect("database/products.db")
 
@@ -144,6 +174,9 @@ def home():
 
 @app.route("/edit/<int:id>", methods=["GET", "POST"])
 def edit(id):
+    if "user" not in session:
+
+        return redirect("/login")
     conn = sqlite3.connect("database/products.db")
 
     cursor = conn.cursor()
@@ -186,6 +219,9 @@ def edit(id):
 
 @app.route("/delete/<int:id>")
 def delete(id):
+    if "user" not in session:
+
+        return redirect("/login")
 
     conn = sqlite3.connect("database/products.db")
     cursor = conn.cursor()
